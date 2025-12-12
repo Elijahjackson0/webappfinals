@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ blog.title }} - Blog Site{% endblock %}
+
+{% block content %}
+<div class="blog-view">
+    <article class="blog-full">
+        <h2>{{ blog.title }}</h2>
+        
+        <div class="blog-meta">
+            <p>By <strong>{{ blog.author.username }}</strong></p>
+            <p>Published: {{ blog.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+            {% if blog.updated_at > blog.created_at %}
+                <p>Last updated: {{ blog.updated_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+            {% endif %}
+        </div>
+
+        <div class="blog-content">
+            {{ blog.content|replace('\n', '<br>')|safe }}
+        </div>
+
+        {% if current_user.is_authenticated and current_user.id == blog.author_id %}
+        <div class="blog-actions">
+            <a href="{{ url_for('edit_blog', blog_id=blog.id) }}" class="btn btn-primary">Edit</a>
+            <form method="POST" action="{{ url_for('delete_blog', blog_id=blog.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this blog post?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="back-link">
+            <a href="{{ url_for('listofblogs') }}">← Back to All Blogs</a>
+        </div>
+    </article>
+</div>
+{% endblock %}

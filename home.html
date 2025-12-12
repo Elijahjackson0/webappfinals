@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Blog Site{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <section class="welcome-section">
+        <h2>Welcome to my blog site</h2>
+        
+        {% if not current_user.is_authenticated %}
+        <div class="cta-buttons">
+            <a href="{{url_for('register')}}" class="btn btn-primary">Join Us</a>
+            <a href="{{url_for('listofblogs')}}" class="btn btn-secondary">Browse Blogs</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="recent-blogs">
+        <h3>Recent Blog Posts</h3>
+        {% if recent_blogs %}
+        <div class="blog-grid">
+            {% for blog in recent_blogs %}
+            <article class="blog-card">
+                <h4><a href="{{url_for('view_blog', blog_id=blog.id)}}">{{ blog.title }}</a></h4>
+                <p class="blog-excerpt">{{ blog.content[:150] }}{% if blog.content|length > 150 %}...{% endif %}</p>
+                <div class="blog-meta">
+                    <span class="author">By {{ blog.author.username }}</span>
+                    <span class="date">{{ blog.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <div class="view-all">
+            <a href="{{url_for('listofblogs')}}" class="btn btn-secondary">View All Blogs</a>
+        </div>
+        {% else %}
+        <p class="no-blogs">No blog posts yet. Be the first to create one!</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

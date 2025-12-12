@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}All Blogs - Blog Site{% endblock %}
+
+{% block content %}
+<div class="blog-list-container">
+    <h2>All Blog Posts</h2>
+    
+    {% if blogs.items %}
+    <div class="blog-list">
+        {% for blog in blogs.items %}
+        <article class="blog-item">
+            <h3><a href="{{url_for('view_blog', blog_id=blog.id)}}">{{ blog.title }}</a></h3>
+            <p class="blog-excerpt">{{ blog.content[:200] }}{% if blog.content|length > 200 %}...{% endif %}</p>
+            <div class="blog-meta">
+                <span class="author">By {{ blog.author.username }}</span>
+                <span class="date">{{ blog.created_at.strftime('%B %d, %Y') }}</span>
+            </div>
+            <a href="{{url_for('view_blog', blog_id=blog.id)}}" class="read-more">Read More →</a>
+        </article>
+        {% endfor %}
+    </div>
+
+    
+    {% if blogs.pages > 1 %}
+    <div class="pagination">
+        {% if blogs.has_prev %}
+        <a href="{{url_for('listofblogs', page=blogs.prev_num)}}" class="page-link">← Previous</a>
+        {% endif %}
+
+        {% for page_num in blogs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == blogs.page %}
+                <span class="page-link active">{{ page_num }}</span>
+                {% else %}
+                <a href="{{url_for('listofblogs', page=page_num)}}" class="page-link">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if blogs.has_next %}
+        <a href="{{url_for('listofblogs', page=blogs.next_num)}}" class="page-link">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <p class="no-blogs">No blog posts available yet.</p>
+    {% if current_user.is_authenticated %}
+    <a href="{{url_for('newblog')}}" class="btn btn-primary">Create the First Blog Post</a>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
